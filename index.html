@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratorio de jugadas | Loterías Colombia</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#131b2f;--panel2:#18233b;--line:#293653;--text:#edf2ff;--muted:#a2aec6;--accent:#70e1c1;--accent2:#8ab4ff;--warn:#ffd27a;--red:#ff9b9b}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 8% 0%,#1d3152 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    .wrap{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:36px 0 56px}
+    header{margin-bottom:22px}
+    .eyebrow{color:var(--accent);font-size:.76rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+    h1{font-size:clamp(2rem,4vw,3rem);line-height:1.08;margin:.35rem 0 .6rem;letter-spacing:-.04em}
+    .intro{color:var(--muted);max-width:740px;margin:0}
+    .notice{border:1px solid #735b2b;background:#332a1b;color:#ffe7b0;border-radius:12px;padding:13px 16px;margin:20px 0}
+    .notice strong{color:#fff2cf}
+    .layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+    .panel{background:linear-gradient(160deg,rgba(24,35,59,.96),rgba(17,25,43,.98));border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 32px #0002}
+    .schedule{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;align-items:center;margin:0 0 18px}
+    .schedule-item{background:#0e1729;border:1px solid #263653;border-radius:11px;padding:12px 14px}
+    .schedule-item span{display:block;color:var(--muted);font-size:.77rem}
+    .schedule-item strong{display:block;margin-top:3px}
+    .schedule a{color:var(--accent2);font-size:.78rem}
+    .schedule-query{grid-column:1/-1;display:grid;grid-template-columns:minmax(210px,1fr) 2fr;gap:14px;align-items:center}
+    .schedule-query label{margin-top:0}
+    .schedule-results{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .schedule-results>strong{width:100%}
+    .schedule-event{background:#0e1729;border:1px solid #263653;border-radius:10px;padding:10px 12px}
+    .schedule-event strong,.schedule-event span{display:block}
+    .schedule-event span{color:var(--muted);font-size:.8rem;margin-top:2px}
+    h2{font-size:1.03rem;margin:0 0 14px}
+    h3{font-size:.94rem;margin:22px 0 10px}
+    label{display:block;color:var(--muted);font-size:.84rem;font-weight:650;margin:13px 0 6px}
+    select,input,button{font:inherit}
+    select,input[type=number],input[type=date]{width:100%;background:#0d1527;color:var(--text);border:1px solid #354565;border-radius:9px;padding:10px 11px}
+    button{border:0;border-radius:9px;padding:10px 13px;background:var(--accent);color:#08241d;font-weight:800;cursor:pointer}
+    button:hover{filter:brightness(1.07)}
+    button.secondary{background:#263653;color:var(--text);border:1px solid #3b4e70}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .btnrow{display:flex;gap:8px;margin-top:12px}
+    .btnrow button{flex:1}
+    .help,.muted{color:var(--muted);font-size:.8rem}
+    .help{margin:8px 0 0}
+    .rules{background:#0e1729;border:1px solid #283955;border-radius:10px;padding:11px 12px;color:#c2cce0;font-size:.81rem;margin-top:13px}
+    .rules strong{color:var(--text)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .stat{background:#0e1729;border:1px solid #263653;padding:13px;border-radius:11px}
+    .stat strong{display:block;font-size:1.35rem}
+    .stat span{color:var(--muted);font-size:.77rem}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .freq-list{display:grid;gap:8px}
+    .freq-row{display:grid;grid-template-columns:34px minmax(40px,1fr) 58px;gap:8px;align-items:center;font-size:.82rem}
+    .freq-row.wide-item{grid-template-columns:minmax(72px,auto) minmax(40px,1fr) 58px}
+    .freq-row .item{text-align:center;background:#263653;border-radius:7px;padding:3px 4px;font-weight:750}
+    .bar-bg{height:8px;background:#28344b;border-radius:99px;overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px}
+    .freq-row .count{text-align:right;color:var(--muted);font-size:.75rem}
+    .manual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .manual-grid label{margin:0}
+    .manual-grid input,.manual-grid select{margin-top:5px}
+    .manual-pair{display:grid;grid-template-columns:1fr 78px;gap:7px;align-items:end}
+    .empty{color:var(--muted);font-size:.84rem;border:1px dashed #3a4964;border-radius:10px;padding:14px}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:.82rem}
+    th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #2a3851;white-space:nowrap}
+    th{color:#aab8d2;font-weight:700}
+    td{color:#e4eafb}
+    .result{background:#0e1729;border:1px solid #2d3d5a;border-radius:12px;padding:14px;margin-top:10px}
+    .result-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+    .result-head strong{font-size:.84rem;color:var(--muted)}
+    .balls{display:flex;flex-wrap:wrap;gap:7px}
+    .ball{min-width:37px;height:37px;padding:0 8px;display:inline-flex;justify-content:center;align-items:center;border-radius:50%;background:#e8efff;color:#17233c;font-weight:850;font-size:.84rem}
+    .ball-pick{display:grid;justify-items:center;gap:3px}
+    .ball-stat{font-size:.63rem;line-height:1.2;color:var(--muted);white-space:nowrap}
+    .ball.extra{background:#a98bff;color:#170e32}
+    .colorball{border:2px solid #ffffff44;color:#101525}
+    .foot{font-size:.8rem;color:var(--muted);margin:18px 0 0}
+    .foot a{color:var(--accent2)}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:820px){.layout{grid-template-columns:1fr}.two-col{grid-template-columns:1fr 1fr}.schedule{grid-template-columns:1fr 1fr}.schedule-query{grid-template-columns:1fr 1.5fr}}
+    @media(max-width:520px){.wrap{width:min(100% - 20px,1120px);padding-top:24px}.panel{padding:15px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:1.12rem}.two-col{grid-template-columns:1fr}.schedule{grid-template-columns:1fr}.schedule-query{grid-template-columns:1fr}.btnrow{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="eyebrow">Herramienta local de análisis</div>
+      <h1>Laboratorio de jugadas</h1>
+      <p class="intro">Explora frecuencias, repeticiones y combinaciones para Baloto, Revancha, MiLoto y ColorLOTO usando tus resultados históricos.</p>
+    </header>
+
+    <aside class="notice"><strong>Importante:</strong> cada sorteo es aleatorio e independiente. Los números “calientes”, las repeticiones y la numerología no predicen resultados ni aumentan la probabilidad de ganar. Úsalo solo como entretenimiento y juega responsablemente.</aside>
+
+    <section class="panel schedule" aria-label="Calendario de sorteos de Baloto">
+      <div class="schedule-item">
+        <span>Días de sorteo · Baloto y Revancha</span>
+        <strong>Lunes, miércoles y sábados</strong>
+      </div>
+      <div class="schedule-item">
+        <span>Horario oficial · hora de Colombia (UTC−5)</span>
+        <strong>Entre 11:00 p. m. y 11:15 p. m.</strong>
+      </div>
+      <div class="schedule-item">
+        <span>Próximo sorteo</span>
+        <strong id="next-draw-date">Calculando fecha…</strong>
+        <a href="https://baloto.com/que-es-baloto" target="_blank" rel="noopener noreferrer">Ver horario oficial</a>
+      </div>
+      <div class="schedule-query">
+        <div>
+          <label for="schedule-date">Consultar sorteos de una fecha</label>
+          <input id="schedule-date" type="date">
+          <p class="help">Elige una fecha para ver qué juegos se sortean ese día.</p>
+        </div>
+        <div id="schedule-results" class="schedule-results" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="config-title">
+        <h2 id="config-title">1. Carga y configura</h2>
+        <label for="game">Juego</label>
+        <select id="game">
+          <option value="baloto">Baloto</option>
+          <option value="revancha">Revancha</option>
+          <option value="miloto">MiLoto</option>
+          <option value="colorloto">ColorLOTO</option>
+        </select>
+        <div class="rules" id="rules"></div>
+        <h3>Resultados históricos</h3>
+        <div id="history-empty" class="empty" hidden></div>
+        <div id="history-table-wrap" class="table-wrap" hidden>
+          <table>
+            <thead id="history-head"></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+        <div class="btnrow">
+          <button type="button" class="secondary" id="clear">Limpiar historial</button>
+        </div>
+        <button type="button" class="secondary" id="refresh-baloto" style="width:100%;margin-top:9px" hidden>Actualizar resultados oficiales de Baloto</button>
+        <p class="help" id="seed-note" hidden></p>
+        <p class="help" id="sync-status" role="status" aria-live="polite"></p>
+
+        <h3>Generar combinaciones</h3>
+        <label for="entry-mode">Cómo crear la jugada</label>
+        <select id="entry-mode">
+          <option value="automatic">Automática</option>
+          <option value="manual">Manual</option>
+        </select>
+        <div id="automatic-options">
+          <label for="count">Cantidad</label>
+          <input id="count" type="number" min="1" max="10" value="3">
+          <label for="strategy">Enfoque de ponderación</label>
+          <select id="strategy">
+            <option value="balanced" selected>Ponderar según % frecuente y ausente</option>
+            <option value="recent">Usar números de los últimos 3 sorteos de Baloto</option>
+            <option value="hot">Priorizar % frecuente</option>
+            <option value="cold">Priorizar % ausente</option>
+            <option value="smart">Modo inteligente local (historial y equilibrio)</option>
+          </select>
+          <p class="help" id="smart-mode-note" hidden>Analiza el historial cargado y busca variedad en pares/impares, rangos y números consecutivos. Se calcula en este dispositivo, sin enviar datos ni usar una IA externa; no predice ni mejora las probabilidades.</p>
+          <label for="numerology-date">Fecha opcional para numerología (entretenimiento)</label>
+          <input id="numerology-date" type="date">
+          <p class="help">La fecha se reduce a un dígito y solo modifica la ponderación aleatoria de números con la misma raíz digital.</p>
+        </div>
+        <div id="manual-options" hidden>
+          <p class="help" id="manual-help">Ingresa una combinación válida para el juego seleccionado.</p>
+          <div id="manual-fields" class="manual-grid"></div>
+          <p class="help" id="manual-error" role="alert"></p>
+        </div>
+        <div class="btnrow">
+          <button type="button" id="generate">Generar jugadas</button>
+          <button type="button" class="secondary" id="clear-generated">Limpiar jugadas</button>
+        </div>
+        <p class="help">En cada jugada, F = porcentaje de frecuencia y A = porcentaje de sorteos consecutivos sin aparecer; pasa el cursor para ver el conteo.</p>
+        <div id="generated" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="analysis-title">
+        <h2 id="analysis-title">2. Diagnóstico de resultados</h2>
+        <div class="stats">
+          <div class="stat"><strong id="draw-total">0</strong><span>Sorteos cargados</span></div>
+          <div class="stat"><strong id="recent-repeat">—</strong><span>Coincidencias principales en los 2 últimos</span></div>
+          <div class="stat"><strong id="latest-date">—</strong><span>Fecha más reciente</span></div>
+        </div>
+        <div id="analysis-empty" class="empty">No hay resultados históricos para analizar en este juego.</div>
+        <div id="analysis-content" hidden>
+          <div class="two-col">
+            <section>
+              <h3 id="hot-title">Más frecuentes</h3>
+              <div id="hot-list" class="freq-list"></div>
+            </section>
+            <section>
+              <h3 id="cold-title">Más ausentes</h3>
+              <div id="cold-list" class="freq-list"></div>
+            </section>
+          </div>
+          <p class="help">Frecuencia = porcentaje de sorteos en que apareció; ausencia = porcentaje de sorteos consecutivos sin aparecer. La opción automática usa estos porcentajes para ponderar los números.</p>
+          <div id="color-analysis" hidden>
+            <h3>Frecuencia por color</h3>
+            <div id="color-list" class="freq-list"></div>
+          </div>
+          <div id="extra-analysis" hidden>
+            <h3>Superbalota (frecuencia y ausencias)</h3>
+            <div class="two-col">
+              <section><h3>Más frecuentes</h3><div id="extra-hot-list" class="freq-list"></div></section>
+              <section><h3>Más ausentes</h3><div id="extra-cold-list" class="freq-list"></div></section>
+            </div>
+          </div>
+        </div>
+        <p class="foot">Los porcentajes describen únicamente el historial cargado; no son probabilidades ni representan una ventaja estadística para sorteos futuros.</p>
+      </section>
+    </div>
+    <p class="foot">Reglas y resultados consultados en el sitio oficial de <a href="https://baloto.com/que-es-baloto" target="_blank" rel="noopener noreferrer">Baloto / Revancha</a>, <a href="https://baloto.com/resultados" target="_blank" rel="noopener noreferrer">resultados Baloto</a>, <a href="https://baloto.com/miloto/que-es-miloto/" target="_blank" rel="noopener noreferrer">MiLoto</a> y <a href="https://baloto.com/colorloto" target="_blank" rel="noopener noreferrer">ColorLOTO</a>. Verifica siempre la mecánica vigente con el operador.</p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const COLORS = ["amarillo", "azul", "rojo", "verde", "blanco", "negro"];
+      const COLOR_HEX = {amarillo:"#f4c542", azul:"#61a5fa", rojo:"#f47777", verde:"#67d6a0", blanco:"#e7eaf1", negro:"#8792a8"};
+      const COLOR_SHORT = {amarillo:"AM", azul:"AZ", rojo:"RO", verde:"VE", blanco:"BL", negro:"NE"};
+      const RULES = {
+        baloto: {label:"Baloto", count:5, max:43, extraMax:16, info:"5 números distintos del 1 al 43 + 1 Superbalota del 1 al 16."},
+        revancha: {label:"Revancha", count:5, max:43, extraMax:16, info:"5 números distintos del 1 al 43 + 1 Superbalota del 1 al 16."},
+        miloto: {label:"MiLoto", count:5, max:39, info:"5 números distintos del 1 al 39."},
+        colorloto: {label:"ColorLOTO", count:6, info:"6 colores distintos (amarillo, azul, rojo, verde, blanco, negro), cada uno con un número del 1 al 7."}
+      };
+      const DRAW_SCHEDULES = [
+        {label:"MiLoto", days:[1,2,4,5], time:"10:00 p. m. – 10:15 p. m.", minutes:22 * 60},
+        {label:"Baloto y Revancha", days:[1,3,6], time:"11:00 p. m. – 11:15 p. m.", minutes:23 * 60},
+        {label:"ColorLOTO", days:[1,4], times:{1:"11:40 p. m.",4:"11:00 p. m."}, minutesByDay:{1:23 * 60 + 40,4:23 * 60}}
+      ];
+      const LATEST_BALOTO = [
+        {date:"2026-11-30", picks:[8,16,21,30,36], extra:9},
+        {date:"2026-11-28", picks:[5,6,7,33,35], extra:9},
+        {date:"2026-11-25", picks:[4,6,26,27,40], extra:6}
+      ];
+      const histories = {
+        baloto:LATEST_BALOTO.map(draw => ({...draw, picks:draw.picks.slice()})),
+        revancha:[], miloto:[], colorloto:[]
+      };
+      let balotoFetchPromise = null;
+      let balotoLastUpdated = null;
+      let balotoUpdateWarning = false;
+      let manualFieldsGame = "";
+      const byId = id => document.getElementById(id);
+      const gameSelect = byId("game");
+      const normalize = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+      const currentGame = () => gameSelect.value;
+      const currentHistory = () => histories[currentGame()];
+      const numberRange = max => Array.from({length:max}, (_, i) => i + 1);
+      const digitRoot = value => {
+        let n = Math.abs(Number(value)) || 0;
+        while (n > 9) n = String(n).split("").reduce((sum, digit) => sum + Number(digit), 0);
+        return n;
+      };
+      const dateRoot = () => {
+        const value = byId("numerology-date").value.replace(/\D/g, "");
+        return value ? digitRoot(value) : null;
+      };
+
+      function frequencies(items, values) {
+        const result = new Map(values.map(value => [value, 0]));
+        for (const item of items) result.set(item, (result.get(item) || 0) + 1);
+        return result;
+      }
+
+      function consecutiveAbsenceCounts(draws, values, valuesInDraw) {
+        return new Map(values.map(value => {
+          let gap = 0;
+          for (const draw of draws) {
+            if (valuesInDraw(draw).includes(value)) break;
+            gap++;
+          }
+          return [value, gap];
+        }));
+      }
+
+      function percentage(value) {
+        return new Intl.NumberFormat("es-CO", {maximumFractionDigits:1}).format(value);
+      }
+
+      function percentageInDraws(numerator, denominator) {
+        return denominator ? numerator / denominator * 100 : 0;
+      }
+
+      function makeFrequencyRow(item, count, max, label, percent, detail) {
+        const row = document.createElement("div");
+        row.className = "freq-row";
+        if (typeof item === "string") row.classList.add("wide-item");
+        const chip = document.createElement("span");
+        chip.className = "item";
+        chip.textContent = item;
+        chip.title = label || "";
+        const track = document.createElement("span");
+        track.className = "bar-bg";
+        const bar = document.createElement("span");
+        bar.className = "bar";
+        bar.style.display = "block";
+        bar.style.width = `${max ? Math.max(3, count / max * 100) : 3}%`;
+        track.appendChild(bar);
+        const total = document.createElement("span");
+        total.className = "count";
+        total.textContent = `${percentage(percent)}%`;
+        total.title = detail || label || `${count} apariciones`;
+        row.append(chip, track, total);
+        return row;
+      }
+
+      function pickPercentages(draws, game, value, extra) {
+        const valuesInDraw = draw => extra ? [draw.extra] : game === "colorloto"
+          ? Array.from(new Set(draw.picks.map(pick => pick.number)))
+          : draw.picks;
+        const hits = draws.filter(draw => valuesInDraw(draw).includes(value)).length;
+        const absence = consecutiveAbsenceCounts(draws, [value], valuesInDraw).get(value) || 0;
+        return {
+          frequency:percentageInDraws(hits, draws.length),
+          absence:percentageInDraws(absence, draws.length),
+          hits,
+          absenceDraws:absence
+        };
+      }
+
+      function makeBallStats(draws, game, value, extra) {
+        const stats = pickPercentages(draws, game, value, extra);
+        const label = document.createElement("span");
+        label.className = "ball-stat";
+        label.textContent = `F ${percentage(stats.frequency)}% · A ${percentage(stats.absence)}%`;
+        label.title = `Frecuencia: ${stats.hits}/${draws.length} sorteos. Ausente en los últimos: ${stats.absenceDraws}/${draws.length} sorteos.`;
+        return label;
+      }
+
+      function displayDate(value) {
+        if (!value) return "—";
+        const parsed = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
+        return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat("es-CO").format(parsed);
+      }
+
+      function renderNextDrawDate() {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone:"America/Bogota", year:"numeric", month:"2-digit", day:"2-digit",
+          hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+        }).formatToParts(new Date());
+        const value = type => Number(parts.find(part => part.type === type).value);
+        const year = value("year"), month = value("month"), day = value("day");
+        const hour = value("hour"), minute = value("minute");
+        const drawDays = new Set([1, 3, 6]);
+        let daysAhead = 0;
+        while (daysAhead < 7) {
+          const candidate = new Date(Date.UTC(year, month - 1, day + daysAhead));
+          if (drawDays.has(candidate.getUTCDay()) && !(daysAhead === 0 && hour === 23 && minute >= 15)) break;
+          daysAhead++;
+        }
+        const nextDraw = new Date(Date.UTC(year, month - 1, day + daysAhead));
+        const dateText = new Intl.DateTimeFormat("es-CO", {
+          timeZone:"UTC", weekday:"long", day:"numeric", month:"long", year:"numeric"
+        }).format(nextDraw);
+        const active = daysAhead === 0 && hour === 23 && minute < 15;
+        const dateLabel = dateText.charAt(0).toLocaleUpperCase("es-CO") + dateText.slice(1);
+        byId("next-draw-date").textContent = `${dateLabel}${active ? " · sorteo en curso" : ""}`;
+      }
+
+      function bogotaDateInputValue() {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone:"America/Bogota", year:"numeric", month:"2-digit", day:"2-digit"
+        }).formatToParts(new Date());
+        const value = type => parts.find(part => part.type === type).value;
+        return `${value("year")}-${value("month")}-${value("day")}`;
+      }
+
+      function renderDaySchedule() {
+        const input = byId("schedule-date"), results = byId("schedule-results");
+        results.replaceChildren();
+        if (!input.value) {
+          const message = document.createElement("p");
+          message.className = "muted";
+          message.textContent = "Selecciona una fecha para consultar los sorteos.";
+          results.appendChild(message);
+          return;
+        }
+        const [year, month, day] = input.value.split("-").map(Number);
+        const selectedDate = new Date(Date.UTC(year, month - 1, day));
+        const weekday = selectedDate.getUTCDay();
+        const dayLabel = new Intl.DateTimeFormat("es-CO", {
+          timeZone:"UTC", weekday:"long", day:"numeric", month:"long", year:"numeric"
+        }).format(selectedDate);
+        const heading = document.createElement("strong");
+        heading.textContent = `Sorteos del ${dayLabel}`;
+        results.appendChild(heading);
+        const events = DRAW_SCHEDULES.filter(schedule => schedule.days.includes(weekday))
+          .sort((a,b) => (a.minutesByDay ? a.minutesByDay[weekday] : a.minutes) - (b.minutesByDay ? b.minutesByDay[weekday] : b.minutes));
+        if (!events.length) {
+          const message = document.createElement("span");
+          message.className = "muted";
+          message.textContent = "No hay sorteos programados para esta fecha.";
+          results.appendChild(message);
+          return;
+        }
+        events.forEach(schedule => {
+          const card = document.createElement("div");
+          card.className = "schedule-event";
+          const title = document.createElement("strong");
+          title.textContent = schedule.label;
+          const time = document.createElement("span");
+          time.textContent = schedule.times ? schedule.times[weekday] : schedule.time;
+          card.append(title, time);
+          results.appendChild(card);
+        });
+      }
+
+      function parseOfficialBaloto(html) {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const monthNumbers = {enero:"01", febrero:"02", marzo:"03", abril:"04", mayo:"05", junio:"06", julio:"07", agosto:"08", septiembre:"09", octubre:"10", noviembre:"11", diciembre:"12"};
+        const seen = new Set();
+        const draws = [];
+        for (const link of doc.querySelectorAll('a[href*="/resultados-baloto/"]')) {
+          const row = link.closest("tr");
+          if (!row) continue;
+          const href = link.getAttribute("href");
+          if (seen.has(href)) continue;
+          seen.add(href);
+          const cells = row.querySelectorAll("td");
+          if (cells.length < 3) continue;
+          const dateMatch = normalize(cells[1].textContent).match(/(\d{1,2})\s+de\s+([a-z]+)\s+de\s+(\d{4})/);
+          const month = dateMatch && monthNumbers[dateMatch[2]];
+          const values = (cells[2].textContent.match(/\d+/g) || []).map(Number);
+          if (!dateMatch || !month || values.length !== 6) continue;
+          const picks = values.slice(0, 5), extra = values[5];
+          if (picks.some(value => value < 1 || value > 43) || new Set(picks).size !== 5 || extra < 1 || extra > 16) continue;
+          draws.push({date:`${dateMatch[3]}-${month}-${String(dateMatch[1]).padStart(2,"0")}`, picks, extra});
+        }
+        draws.sort((a,b) => b.date.localeCompare(a.date));
+        if (!draws.length) throw new Error("No encontré resultados válidos de Baloto en la página oficial.");
+        return draws.slice(0, 3);
+      }
+
+      function mergeBalotoHistory(history, latest) {
+        const dated = new Map(), undated = [];
+        history.forEach(draw => draw.date ? dated.set(draw.date, draw) : undated.push(draw));
+        latest.forEach(draw => dated.set(draw.date, draw));
+        return [...dated.values()].sort((a,b) => b.date.localeCompare(a.date)).concat(undated);
+      }
+
+      async function updateOfficialBalotoResults() {
+        if (balotoFetchPromise) return balotoFetchPromise;
+        const button = byId("refresh-baloto");
+        const status = byId("sync-status");
+        button.disabled = true;
+        status.textContent = "Consultando resultados oficiales de Baloto…";
+        balotoFetchPromise = (async () => {
+          try {
+            const response = await fetch("https://baloto.com/resultados", {cache:"no-store"});
+            if (!response.ok) throw new Error(`El sitio respondió con estado ${response.status}.`);
+            const official = parseOfficialBaloto(await response.text());
+            histories.baloto = mergeBalotoHistory(histories.baloto, official);
+            balotoLastUpdated = new Date();
+            balotoUpdateWarning = false;
+            status.textContent = `Resultados oficiales actualizados ${balotoLastUpdated.toLocaleString("es-CO")}. Último sorteo: ${displayDate(official[0].date)}.`;
+            render();
+            return true;
+          } catch (error) {
+            balotoUpdateWarning = true;
+            const cached = balotoLastUpdated ? `última actualización ${balotoLastUpdated.toLocaleString("es-CO")}` : "historial local disponible";
+            status.textContent = `No se pudieron actualizar resultados oficiales (${error.message}). Se conserva el ${cached}.`;
+            return false;
+          } finally {
+            button.disabled = false;
+          }
+        })();
+        try {
+          return await balotoFetchPromise;
+        } finally {
+          balotoFetchPromise = null;
+        }
+      }
+
+      function render() {
+        const game = currentGame(), rules = RULES[game], draws = currentHistory();
+        updateEntryMode();
+        byId("rules").innerHTML = `<strong>${rules.label}:</strong> ${rules.info}`;
+        byId("seed-note").hidden = game !== "baloto";
+        byId("seed-note").textContent = "Los resultados oficiales de Baloto se consultan al abrir la app, antes de generar jugadas y cada 15 minutos.";
+        byId("refresh-baloto").hidden = game !== "baloto";
+        byId("sync-status").hidden = game !== "baloto";
+        renderHistory(draws, game);
+        const recentOption = byId("strategy").querySelector('option[value="recent"]');
+        recentOption.disabled = game !== "baloto" || draws.length === 0;
+        if (recentOption.disabled && byId("strategy").value === "recent") byId("strategy").value = "balanced";
+        byId("smart-mode-note").hidden = byId("strategy").value !== "smart";
+        byId("draw-total").textContent = draws.length;
+        byId("recent-repeat").textContent = draws.length > 1
+          ? (game === "colorloto"
+            ? draws[0].picks.filter(pick => draws[1].picks.some(previous => previous.color === pick.color && previous.number === pick.number)).length
+            : draws[0].picks.filter(value => draws[1].picks.includes(value)).length)
+          : "—";
+        byId("latest-date").textContent = draws.length ? displayDate(draws[0].date) : "—";
+        byId("analysis-empty").hidden = draws.length > 0;
+        byId("analysis-content").hidden = draws.length === 0;
+        byId("color-analysis").hidden = game !== "colorloto" || draws.length === 0;
+        byId("extra-analysis").hidden = !rules.extraMax || draws.length === 0;
+        byId("hot-title").textContent = game === "colorloto" ? "Números 1–7 más frecuentes" : "Números más frecuentes";
+        byId("cold-title").textContent = "Más ausentes";
+        if (!draws.length) return;
+
+        if (game === "colorloto") {
+          const numberValues = numberRange(7);
+          const numbersPerDraw = draw => Array.from(new Set(draw.picks.map(pick => pick.number)));
+          const counts = frequencies(draws.flatMap(numbersPerDraw), numberValues);
+          renderFrequencyLists(counts, numberValues, draws, consecutiveAbsenceCounts(draws, numberValues, numbersPerDraw));
+          const colors = frequencies(draws.flatMap(draw => draw.picks.map(pick => pick.color)), COLORS);
+          const colorList = byId("color-list");
+          colorList.replaceChildren();
+          const maxColor = Math.max(...colors.values(), 1);
+          COLORS.slice().sort((a,b) => colors.get(b) - colors.get(a)).forEach(color => {
+            const count = colors.get(color);
+            colorList.appendChild(makeFrequencyRow(color, count, maxColor, "", percentageInDraws(count, draws.length), `${count}/${draws.length} sorteos; cada color aparece en todos los resultados válidos.`));
+          });
+        } else {
+          const numberValues = numberRange(rules.max);
+          const mainNumbersPerDraw = draw => draw.picks;
+          const counts = frequencies(draws.flatMap(mainNumbersPerDraw), numberValues);
+          renderFrequencyLists(counts, numberValues, draws, consecutiveAbsenceCounts(draws, numberValues, mainNumbersPerDraw));
+          if (rules.extraMax) {
+            const extraValues = numberRange(rules.extraMax);
+            const extraCounts = frequencies(draws.map(draw => draw.extra), extraValues);
+            const extraAbsences = consecutiveAbsenceCounts(draws, extraValues, draw => [draw.extra]);
+            const pairs = extraValues.map(value => ({value, count:extraCounts.get(value), age:extraAbsences.get(value)}));
+            const maxExtra = Math.max(...pairs.map(item => item.count), 1);
+            byId("extra-hot-list").replaceChildren(...pairs.slice().sort((a,b) => b.count - a.count || a.value - b.value).slice(0, 8).map(item => makeFrequencyRow(item.value, item.count, maxExtra, "", percentageInDraws(item.count, draws.length), `${item.count}/${draws.length} sorteos`)));
+            byId("extra-cold-list").replaceChildren(...pairs.slice().sort((a,b) => b.age - a.age || a.count - b.count || a.value - b.value).slice(0, 8).map(item => makeFrequencyRow(item.value, item.age, draws.length, "", percentageInDraws(item.age, draws.length), `Ausente en ${item.age}/${draws.length} sorteos consecutivos`)));
+          }
+        }
+      }
+
+      function renderFrequencyLists(counts, values, draws, absenceCounts) {
+        const pairs = values.map(value => ({value, count:counts.get(value) || 0, age:absenceCounts.get(value) || 0}));
+        const max = Math.max(...pairs.map(item => item.count), 1);
+        const hot = pairs.slice().sort((a,b) => b.count - a.count || a.value - b.value).slice(0, 10);
+        const cold = pairs.slice().sort((a,b) => b.age - a.age || a.count - b.count || a.value - b.value).slice(0, 10);
+        byId("hot-list").replaceChildren(...hot.map(item => makeFrequencyRow(item.value, item.count, max, "", percentageInDraws(item.count, draws.length), `${item.count}/${draws.length} sorteos`)));
+        byId("cold-list").replaceChildren(...cold.map(item => makeFrequencyRow(item.value, item.age, draws.length, "", percentageInDraws(item.age, draws.length), `Ausente en ${item.age}/${draws.length} sorteos consecutivos`)));
+      }
+
+      function renderHistory(draws, game) {
+        const head = byId("history-head"), body = byId("history-body");
+        const empty = byId("history-empty"), table = byId("history-table-wrap");
+        empty.hidden = draws.length > 0;
+        table.hidden = draws.length === 0;
+        empty.textContent = game === "baloto"
+          ? "No hay resultados cargados. Usa “Actualizar resultados oficiales de Baloto” para consultarlos."
+          : `No hay resultados cargados para ${RULES[game].label}.`;
+        const labels = game === "colorloto" ? ["Fecha", "Resultado (color:número)"] : ["Fecha", "Números", ...(RULES[game].extraMax ? ["Superbalota"] : [])];
+        head.replaceChildren();
+        const tr = document.createElement("tr");
+        labels.forEach(label => { const th = document.createElement("th"); th.textContent = label; tr.appendChild(th); });
+        head.appendChild(tr);
+        body.replaceChildren();
+        draws.slice(0, 8).forEach(draw => {
+          const row = document.createElement("tr");
+          const date = document.createElement("td"); date.textContent = displayDate(draw.date); row.appendChild(date);
+          const main = document.createElement("td");
+          main.textContent = game === "colorloto" ? draw.picks.map(pick => `${pick.color}:${pick.number}`).join(" · ") : draw.picks.slice().sort((a,b) => a-b).map(value => String(value).padStart(2,"0")).join(" · ");
+          row.appendChild(main);
+          if (RULES[game].extraMax) { const extra = document.createElement("td"); extra.textContent = String(draw.extra).padStart(2,"0"); row.appendChild(extra); }
+          body.appendChild(row);
+        });
+      }
+
+      function weightedPick(values, counts, absences, drawCount, strategy, root, excluded) {
+        const available = values.filter(value => !excluded.has(value));
+        const weights = available.map(value => {
+          const frequencyPercent = percentageInDraws(counts.get(value) || 0, drawCount);
+          const absencePercent = percentageInDraws(absences.get(value) || 0, drawCount);
+          let weight = strategy === "recent" ? 1 + frequencyPercent / 100 * 2
+            : strategy === "hot" ? 1 + frequencyPercent / 100
+            : strategy === "cold" ? 1 + absencePercent / 100
+            : 1 + (frequencyPercent + absencePercent) / 200;
+          if (root !== null && digitRoot(value) === root) weight *= 1.35;
+          return weight;
+        });
+        let target = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
+        for (let i = 0; i < available.length; i++) {
+          target -= weights[i];
+          if (target <= 0) return available[i];
+        }
+        return available[available.length - 1];
+      }
+
+      function generateNumbers(values, count, counts, absences, drawCount, strategy, root) {
+        const selected = new Set();
+        while (selected.size < count) selected.add(weightedPick(values, counts, absences, drawCount, strategy, root, selected));
+        return Array.from(selected).sort((a,b) => a-b);
+      }
+
+      function smartCombinationKey(game, combination) {
+        return game === "colorloto"
+          ? combination.map(pick => `${pick.color}:${pick.number}`).sort().join("|")
+          : combination.picks.join(",");
+      }
+
+      function smartCombinationScore(picks, counts, absences, drawCount, max) {
+        const values = picks.map(pick => typeof pick === "number" ? pick : pick.number).sort((a,b) => a-b);
+        const historyScore = values.reduce((sum, value) => {
+          const frequency = percentageInDraws(counts.get(value) || 0, drawCount);
+          const absence = percentageInDraws(absences.get(value) || 0, drawCount);
+          return sum + (frequency + absence) / 200;
+        }, 0) / values.length;
+        const oddCount = values.filter(value => value % 2).length;
+        const spread = (values[values.length - 1] - values[0]) / Math.max(1, max - 1);
+        const bands = new Set(values.map(value => Math.floor((value - 1) / (max / 3))));
+        const consecutivePairs = values.slice(1).filter((value, index) => value - values[index] === 1).length;
+        return historyScore * 0.6
+          - Math.abs(oddCount - values.length / 2) * 0.8
+          - Math.max(0, 0.5 - spread) * 1.2
+          + bands.size * 0.12
+          - consecutivePairs * 0.25;
+      }
+
+      function chooseSmartCandidate(createCandidate, scoreCandidate, keyCandidate, excluded) {
+        let best = null, bestScore = -Infinity;
+        for (let i = 0; i < 80; i++) {
+          const candidate = createCandidate();
+          if (excluded.has(keyCandidate(candidate))) continue;
+          const score = scoreCandidate(candidate);
+          if (score > bestScore || (score === bestScore && Math.random() < 0.5)) {
+            best = candidate;
+            bestScore = score;
+          }
+        }
+        return best || createCandidate();
+      }
+
+      function buildCombination(game, strategy, root, excludedCombinations = new Set()) {
+        const rules = RULES[game], draws = histories[game];
+        const useRecentBaloto = game === "baloto" && strategy === "recent" && draws.length > 0;
+        const sourceDraws = useRecentBaloto ? draws.slice(0, 3) : draws;
+        if (game === "colorloto") {
+          const colorsPerDraw = draw => draw.picks.map(pick => pick.color);
+          const numbersPerDraw = draw => Array.from(new Set(draw.picks.map(pick => pick.number)));
+          const colorCounts = frequencies(sourceDraws.flatMap(colorsPerDraw), COLORS);
+          const numberCounts = frequencies(sourceDraws.flatMap(numbersPerDraw), numberRange(7));
+          const colorAbsences = consecutiveAbsenceCounts(sourceDraws, COLORS, colorsPerDraw);
+          const numberAbsences = consecutiveAbsenceCounts(sourceDraws, numberRange(7), numbersPerDraw);
+          const colors = generateNumbers(COLORS, 6, colorCounts, colorAbsences, sourceDraws.length, strategy, null);
+          if (strategy === "smart") {
+            return chooseSmartCandidate(
+              () => colors.map(color => ({color, number:weightedPick(numberRange(7), numberCounts, numberAbsences, sourceDraws.length, strategy, root, new Set())})),
+              candidate => smartCombinationScore(candidate, numberCounts, numberAbsences, sourceDraws.length, 7),
+              candidate => smartCombinationKey(game, candidate),
+              excludedCombinations
+            );
+          }
+          return colors.map(color => ({color, number:weightedPick(numberRange(7), numberCounts, numberAbsences, sourceDraws.length, strategy, root, new Set())}));
+        }
+        const valuesPerDraw = draw => draw.picks;
+        const numberValues = numberRange(rules.max);
+        const numberCounts = frequencies(sourceDraws.flatMap(valuesPerDraw), numberValues);
+        const numberAbsences = consecutiveAbsenceCounts(sourceDraws, numberValues, valuesPerDraw);
+        const recentNumbers = Array.from(new Set(sourceDraws.flatMap(draw => draw.picks))).sort((a,b) => a-b);
+        const numberPool = useRecentBaloto ? recentNumbers : numberRange(rules.max);
+        const picks = strategy === "smart"
+          ? chooseSmartCandidate(
+            () => ({picks:generateNumbers(numberPool, rules.count, numberCounts, numberAbsences, sourceDraws.length, strategy, root), extra:null}),
+            candidate => smartCombinationScore(candidate.picks, numberCounts, numberAbsences, sourceDraws.length, rules.max),
+            candidate => smartCombinationKey(game, candidate),
+            excludedCombinations
+          ).picks
+          : generateNumbers(numberPool, rules.count, numberCounts, numberAbsences, sourceDraws.length, strategy, root);
+        const extraValues = numberRange(rules.extraMax || 1);
+        const extraAbsences = consecutiveAbsenceCounts(sourceDraws, extraValues, draw => [draw.extra]);
+        const recentExtras = Array.from(new Set(sourceDraws.map(draw => draw.extra).filter(Boolean)));
+        const extraPool = useRecentBaloto ? recentExtras : extraValues;
+        const extraCounts = frequencies(sourceDraws.map(draw => draw.extra).filter(Boolean), extraValues);
+        const extra = rules.extraMax ? weightedPick(extraPool, extraCounts, extraAbsences, sourceDraws.length, strategy, root, new Set()) : null;
+        return {picks, extra};
+      }
+
+      function buildManualFields() {
+        const game = currentGame(), rules = RULES[game], fields = byId("manual-fields");
+        fields.replaceChildren();
+        if (game === "colorloto") {
+          for (let i = 1; i <= 6; i++) {
+            const pair = document.createElement("div");
+            pair.className = "manual-pair";
+            const colorLabel = document.createElement("label");
+            colorLabel.textContent = `Color ${i}`;
+            const colorSelect = document.createElement("select");
+            colorSelect.id = `manual-color-${i}`;
+            COLORS.forEach(color => {
+              const option = document.createElement("option");
+              option.value = color; option.textContent = color; colorSelect.appendChild(option);
+            });
+            colorSelect.value = COLORS[i - 1];
+            colorLabel.appendChild(colorSelect);
+            const numberLabel = document.createElement("label");
+            numberLabel.textContent = "N.º";
+            const numberInput = document.createElement("input");
+            numberInput.id = `manual-number-${i}`;
+            numberInput.type = "number"; numberInput.min = "1"; numberInput.max = "7"; numberInput.placeholder = "1–7";
+            numberLabel.appendChild(numberInput);
+            pair.append(colorLabel, numberLabel);
+            fields.appendChild(pair);
+          }
+        } else {
+          for (let i = 1; i <= rules.count; i++) {
+            const label = document.createElement("label");
+            label.textContent = `Número ${i}`;
+            const input = document.createElement("input");
+            input.id = `manual-number-${i}`;
+            input.type = "number"; input.min = "1"; input.max = String(rules.max); input.placeholder = `1–${rules.max}`;
+            label.appendChild(input);
+            fields.appendChild(label);
+          }
+          if (rules.extraMax) {
+            const label = document.createElement("label");
+            label.textContent = "Superbalota";
+            const input = document.createElement("input");
+            input.id = "manual-extra";
+            input.type = "number"; input.min = "1"; input.max = String(rules.extraMax); input.placeholder = `1–${rules.extraMax}`;
+            label.appendChild(input);
+            fields.appendChild(label);
+          }
+        }
+        manualFieldsGame = game;
+      }
+
+      function updateEntryMode() {
+        const manual = byId("entry-mode").value === "manual";
+        byId("automatic-options").hidden = manual;
+        byId("manual-options").hidden = !manual;
+        byId("generate").textContent = manual ? "Agregar jugada manual"
+          : byId("strategy").value === "smart" ? "Generar jugadas inteligentes" : "Generar jugadas automáticas";
+        byId("manual-help").textContent = currentGame() === "colorloto"
+          ? "Elige los seis colores sin repetir y asigna a cada uno un número del 1 al 7."
+          : `Ingresa ${RULES[currentGame()].count} números distintos entre 1 y ${RULES[currentGame()].max}${RULES[currentGame()].extraMax ? ` y una Superbalota entre 1 y ${RULES[currentGame()].extraMax}` : ""}.`;
+        if (manual && manualFieldsGame !== currentGame()) buildManualFields();
+      }
+
+      function readManualCombination() {
+        const game = currentGame(), rules = RULES[game];
+        if (game === "colorloto") {
+          const picks = [];
+          for (let i = 1; i <= 6; i++) {
+            const color = byId(`manual-color-${i}`).value;
+            const number = Number(byId(`manual-number-${i}`).value);
+            if (!Number.isInteger(number) || number < 1 || number > 7) return {error:`Ingresa un número del 1 al 7 para el color ${color}.`};
+            picks.push({color, number});
+          }
+          if (new Set(picks.map(pick => pick.color)).size !== 6) return {error:"Cada uno de los seis colores debe aparecer una sola vez."};
+          return {combination:picks};
+        }
+        const picks = [];
+        for (let i = 1; i <= rules.count; i++) {
+          const value = Number(byId(`manual-number-${i}`).value);
+          if (!Number.isInteger(value) || value < 1 || value > rules.max) return {error:`El número ${i} debe estar entre 1 y ${rules.max}.`};
+          picks.push(value);
+        }
+        if (new Set(picks).size !== picks.length) return {error:"Los números principales no se pueden repetir."};
+        let extra = null;
+        if (rules.extraMax) {
+          extra = Number(byId("manual-extra").value);
+          if (!Number.isInteger(extra) || extra < 1 || extra > rules.extraMax) return {error:`La Superbalota debe estar entre 1 y ${rules.extraMax}.`};
+        }
+        return {combination:{picks:picks.sort((a,b) => a-b), extra}};
+      }
+
+      function createCombinationCard(combination, game, label, statsDraws) {
+        statsDraws = statsDraws || histories[game];
+        const card = document.createElement("div");
+        card.className = "result";
+        const top = document.createElement("div");
+        top.className = "result-head";
+        const title = document.createElement("strong");
+        title.textContent = label;
+        top.appendChild(title);
+        const balls = document.createElement("div");
+        balls.className = "balls";
+        let copyText;
+        if (game === "colorloto") {
+          copyText = combination.map(pick => `${pick.color}:${pick.number}`).join(", ");
+          combination.forEach(pick => {
+            const holder = document.createElement("span");
+            holder.className = "ball-pick";
+            const ball = document.createElement("span");
+            ball.className = "ball colorball";
+            ball.style.backgroundColor = COLOR_HEX[pick.color];
+            ball.textContent = `${COLOR_SHORT[pick.color]} ${pick.number}`;
+            ball.title = `${pick.color}, número ${pick.number}`;
+            holder.append(ball, makeBallStats(statsDraws, game, pick.number, false));
+            balls.appendChild(holder);
+          });
+        } else {
+          copyText = combination.picks.map(value => String(value).padStart(2,"0")).join(" - ");
+          combination.picks.forEach(value => {
+            const holder = document.createElement("span");
+            holder.className = "ball-pick";
+            const ball = document.createElement("span"); ball.className = "ball"; ball.textContent = String(value).padStart(2,"0");
+            holder.append(ball, makeBallStats(statsDraws, game, value, false));
+            balls.appendChild(holder);
+          });
+          if (combination.extra !== null) {
+            const holder = document.createElement("span");
+            holder.className = "ball-pick";
+            const extra = document.createElement("span"); extra.className = "ball extra"; extra.textContent = String(combination.extra).padStart(2,"0"); extra.title = "Superbalota";
+            holder.append(extra, makeBallStats(statsDraws, game, combination.extra, true));
+            balls.appendChild(holder);
+            copyText += ` | Superbalota ${String(combination.extra).padStart(2,"0")}`;
+          }
+        }
+        const copy = document.createElement("button");
+        copy.className = "secondary";
+        copy.type = "button";
+        copy.textContent = "Copiar";
+        copy.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(copyText); copy.textContent = "Copiado"; }
+          catch { copy.textContent = "No se pudo copiar"; }
+          window.setTimeout(() => { copy.textContent = "Copiar"; }, 1600);
+        });
+        top.appendChild(copy);
+        card.append(top, balls);
+        return card;
+      }
+
+      function renderGenerated() {
+        const game = currentGame(), container = byId("generated");
+        if (byId("entry-mode").value === "manual") {
+          const result = readManualCombination();
+          byId("manual-error").textContent = result.error || "";
+          if (result.error) return;
+          container.querySelectorAll(".help").forEach(note => note.remove());
+          const sequence = container.querySelectorAll(".result").length + 1;
+          container.appendChild(createCombinationCard(result.combination, game, `Jugada manual ${sequence}`));
+          const note = document.createElement("p");
+          note.className = "help";
+          note.textContent = "Combinación elegida por ti; revisa las reglas del juego antes de usarla.";
+          container.appendChild(note);
+          return;
+        }
+        const strategy = byId("strategy").value, root = dateRoot();
+        const count = Number(byId("count").value);
+        if (!Number.isInteger(count) || count < 1 || count > 10) {
+          byId("count").setCustomValidity("Elige entre 1 y 10 combinaciones.");
+          byId("count").reportValidity();
+          return;
+        }
+        byId("count").setCustomValidity("");
+        container.replaceChildren();
+        const statsDraws = strategy === "recent" && game === "baloto" ? histories.baloto.slice(0, 3) : histories[game];
+        const usedSmartCombinations = new Set();
+        for (let i = 0; i < count; i++) {
+          const combination = buildCombination(game, strategy, root, usedSmartCombinations);
+          const label = strategy === "smart" ? `Jugada inteligente local ${i + 1}` : `Jugada automática ${i + 1}`;
+          container.appendChild(createCombinationCard(combination, game, label, statsDraws));
+          if (strategy === "smart") usedSmartCombinations.add(smartCombinationKey(game, combination));
+        }
+        const note = document.createElement("p");
+        note.className = "help";
+        if (strategy === "smart") {
+          note.textContent = "Generación inteligente local: combina ponderación del historial con variedad de pares/impares, rangos y consecutivos. Es una heurística recreativa, no una IA predictiva; no mejora las probabilidades del sorteo.";
+        } else if (strategy === "recent" && game === "baloto") {
+          note.textContent = balotoUpdateWarning
+            ? "No se pudo actualizar el sitio oficial; se usaron los últimos resultados disponibles en el historial local. No son pronósticos."
+            : `Se ponderaron los porcentajes del historial y se eligieron números solo entre los últimos 3 sorteos de Baloto. No son pronósticos${root === null ? "." : `; raíz digital recreativa: ${root}.`}`;
+        } else if (strategy === "hot") {
+          note.textContent = "La selección aleatoria da más peso a los números con mayor porcentaje de frecuencia histórica; esto no predice resultados.";
+        } else if (strategy === "cold") {
+          note.textContent = "La selección aleatoria da más peso a los números con mayor porcentaje de ausencia reciente; esto no predice resultados.";
+        } else {
+          note.textContent = root === null
+            ? "La selección aleatoria combina porcentajes de frecuencia y ausencia del historial; no predice resultados."
+            : `La selección combina porcentajes de frecuencia y ausencia con raíz digital recreativa ${root}; esto no modifica las probabilidades del sorteo.`;
+        }
+        container.appendChild(note);
+      }
+
+      gameSelect.addEventListener("change", () => {
+        byId("generated").replaceChildren();
+        render();
+        if (currentGame() === "baloto") updateOfficialBalotoResults();
+      });
+      byId("entry-mode").addEventListener("change", updateEntryMode);
+      byId("strategy").addEventListener("change", () => {
+        byId("smart-mode-note").hidden = byId("strategy").value !== "smart";
+        updateEntryMode();
+      });
+      byId("generate").addEventListener("click", async () => {
+        const button = byId("generate");
+        button.disabled = true;
+        try {
+          if (currentGame() === "baloto" && byId("entry-mode").value === "automatic") await updateOfficialBalotoResults();
+          renderGenerated();
+        } finally {
+          button.disabled = false;
+        }
+      });
+      byId("clear").addEventListener("click", () => {
+        histories[currentGame()] = [];
+        byId("generated").replaceChildren();
+        render();
+      });
+      byId("refresh-baloto").addEventListener("click", updateOfficialBalotoResults);
+      byId("clear-generated").addEventListener("click", () => byId("generated").replaceChildren());
+      byId("schedule-date").value = bogotaDateInputValue();
+      byId("schedule-date").addEventListener("change", renderDaySchedule);
+      render();
+      renderDaySchedule();
+      renderNextDrawDate();
+      window.setInterval(renderNextDrawDate, 60 * 1000);
+      updateOfficialBalotoResults();
+      window.setInterval(() => {
+        if (currentGame() === "baloto" && document.visibilityState === "visible") updateOfficialBalotoResults();
+      }, 15 * 60 * 1000);
+    })();
+  </script>
+</body>
+</html>
